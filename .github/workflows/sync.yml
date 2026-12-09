@@ -1,65 +1,47 @@
 name: Sync
-permissions: write-all
 
 on:
   push:
     branches: [sync]
-
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-main
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: pwsh
     steps:
-      # - run: $env:WORKSPACE_ROOT=Get-Location
-      - uses: actions/checkout@v6
+      - name: Checkout sync scripts
+        uses: actions/checkout@v6
         with:
-          repository: QZLin/forward2
           ref: sync
-      - run: echo "::notice::$(ls -a)"
-      - uses: actions/checkout@v6
+          persist-credentials: false
+
+      - name: Checkout destination
+        uses: actions/checkout@v6
         with:
-          repository: QZLin/forward
-          fetch-depth: 0
-          path: forward
-      - uses: actions/checkout@v6
-        with:
-          repository: QZLin/forward2
+          ref: main
           fetch-depth: 0
           path: forward2
-      - name: Setup Go environment
+
+      - name: Setup Go
         uses: actions/setup-go@v7.0.0
-      - name: Set Git Info & Check Git config
-        run: |
-          git config --global user.email "qzlin01@163.com"
-          git config --global user.name "QZLin"
-          git config --global --unset core.repositoryformatversion
-          git config --list
-      - name: Setup repo deploy key
-        run: |
-          wget -O"binary_tool.py" https://github.com/QZLin/binary_tool/releases/download/v0.1/binary_tool.py
-          pushd forward2
-          $key_name='id_xx'
-          New-Item -ItemType Directory ~/.ssh -ErrorAction SilentlyContinue
-          New-Item .git/$key_name
-          chmod 0600 .git/$key_name
-          python3 ../binary_tool.py -d --base64-input ${{ secrets.DEPLOYKEY1 }} -o (Get-Item .git/$key_name)
-          ssh-keygen -y -f .git/$key_name > .git/$key_name.pub
-          ssh-keyscan github.com >> ~/.ssh/known_hosts
-          # git remote set-url origin git@github.com:QZLin/forward2.git
-          popd
-      - name: update
-        run: |
-          pushd forward2
-          git config core.sshCommand "ssh -i .git/id_xx"
-          git switch main
-          popd
+        with:
+          go-version: stable
+          cache: false
 
-          pwsh ./update.ps1
+      - name: Sync upstream and rename
+        run: bash .github/scripts/update.sh forward2
 
-          pushd forward2
-          git push --set-upstream git@github.com:QZLin/forward2.git main --force
-          popd
+      - name: Test
+        working-directory: forward2
+        run: go test -mod=readonly ./...
+
+      - name: Push main with Actions token
+        working-directory: forward2
+        run: git push origin HEAD:main --force-with-lease=refs/heads/main:$(git rev-parse refs/remotes/origin/main)
