@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"fmt"
@@ -270,7 +270,7 @@ func TestExpandAndDedup(t *testing.T) {
 	})
 	defer s.Close()
 
-	// Simulate: forward . host1(→10.0.0.1,10.0.0.2) host2(→10.0.0.2,10.0.0.3) 10.0.0.3 10.0.0.2
+	// Simulate: forward2 . host1(→10.0.0.1,10.0.0.2) host2(→10.0.0.2,10.0.0.3) 10.0.0.3 10.0.0.2
 	entries := []toEntry{
 		{static: false, entry: hostEntry{hostname: "host1.example.com", port: "53", transport: "dns"}},
 		{static: false, entry: hostEntry{hostname: "host2.example.com", port: "53", transport: "dns"}},
@@ -309,7 +309,7 @@ func TestExpandAndDedupOrderPreserved(t *testing.T) {
 	defer s.Close()
 
 	// Config order: hostname first, then static IP
-	// forward . myhost.example.com 192.168.1.1
+	// forward2 . myhost.example.com 192.168.1.1
 	entries := []toEntry{
 		{static: false, entry: hostEntry{hostname: "myhost.example.com", port: "53", transport: "dns"}},
 		{static: true, addrs: []string{"192.168.1.1:53"}},
@@ -373,28 +373,28 @@ func TestSetupResolver(t *testing.T) {
 	}{
 		{
 			name:        "single resolver IP",
-			input:       "forward . 127.0.0.1 {\nresolver 10.96.0.10\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nresolver 10.96.0.10\n}\n",
 			resolverLen: 1,
 		},
 		{
 			name:        "multiple resolver IPs",
-			input:       "forward . 127.0.0.1 {\nresolver 10.96.0.10 10.96.0.11\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nresolver 10.96.0.10 10.96.0.11\n}\n",
 			resolverLen: 2,
 		},
 		{
 			name:        "IPv6 resolver",
-			input:       "forward . 127.0.0.1 {\nresolver ::1\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nresolver ::1\n}\n",
 			resolverLen: 1,
 		},
 		{
 			name:        "resolver not an IP",
-			input:       "forward . 127.0.0.1 {\nresolver dns.example.com\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nresolver dns.example.com\n}\n",
 			shouldErr:   true,
 			expectedErr: "resolver must be an IP address",
 		},
 		{
 			name:        "resolver no args",
-			input:       "forward . 127.0.0.1 {\nresolver\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nresolver\n}\n",
 			shouldErr:   true,
 			expectedErr: "Wrong argument count",
 		},
@@ -468,7 +468,7 @@ func TestSetupWithHostnameTO(t *testing.T) {
 	for _, addr := range resolvedAddrs {
 		host, _ := splitZone(addr)
 		trans, h := parse.Transport(host)
-		p := proxy.NewProxy("forward", h, trans)
+		p := proxy.NewProxy("forward2", h, trans)
 		f.proxies = append(f.proxies, p)
 	}
 
@@ -509,7 +509,7 @@ func TestSetupMixedIPAndHostnameTO(t *testing.T) {
 	for _, addr := range resolvedAddrs {
 		host, _ := splitZone(addr)
 		trans, h := parse.Transport(host)
-		p := proxy.NewProxy("forward", h, trans)
+		p := proxy.NewProxy("forward2", h, trans)
 		f.proxies = append(f.proxies, p)
 	}
 
@@ -537,7 +537,7 @@ func TestSetupResolverWithProxyOptions(t *testing.T) {
 	})
 	defer s.Close()
 
-	input := fmt.Sprintf(`forward . myhost.example.com {
+	input := fmt.Sprintf(`forward2 . myhost.example.com {
     resolver %s
     force_tcp
     health_check 5s domain example.org.
@@ -646,7 +646,7 @@ func TestExpandAndDedupKeepsDistinctDoTAndDoQEndpoints(t *testing.T) {
 }
 
 func TestResolverWithHCOptions(t *testing.T) {
-	input := "forward . 127.0.0.1 {\nresolver 10.96.0.10\n}\n"
+	input := "forward2 . 127.0.0.1 {\nresolver 10.96.0.10\n}\n"
 
 	c := caddy.NewTestController("dns", input)
 	fs, err := parseForward(c)
@@ -713,14 +713,14 @@ func TestSetupBootstrapReplies(t *testing.T) {
 					w.WriteMsg(ret)
 				})
 				defer s.Close()
-				c := caddy.NewTestController("dns", fmt.Sprintf("forward . upstream.example {\nresolver %s\n}", s.Addr))
+				c := caddy.NewTestController("dns", fmt.Sprintf("forward2 . upstream.example {\nresolver %s\n}", s.Addr))
 				if err := setup(c); err != nil {
 					t.Fatalf("setup() error = %v", err)
 				}
 				if _, err := dnsserver.NewServer("", []*dnsserver.Config{dnsserver.GetConfig(c)}); err != nil {
 					t.Fatal(err)
 				}
-				f := dnsserver.GetConfig(c).Handler("forward").(*Forward)
+				f := dnsserver.GetConfig(c).Handler("forward2").(*Forward)
 				got := make([]string, 0, len(f.proxies))
 				for _, p := range f.proxies {
 					got = append(got, p.Addr())

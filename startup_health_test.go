@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"fmt"
@@ -27,7 +27,7 @@ func TestStartFailedParse(t *testing.T) {
 		{"maximum threshold", "start_failed\nmax_fails 4294967295", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := parseForward(caddy.NewTestController("dns", "forward . 127.0.0.1 {\n"+tc.options+"\n}"))
+			_, err := parseForward(caddy.NewTestController("dns", "forward2 . 127.0.0.1 {\n"+tc.options+"\n}"))
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("parse error = %v, want error %v", err, tc.wantErr)
 			}
@@ -48,7 +48,7 @@ func TestStartFailedHealthAndRouting(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			primary := newStartupUpstream(t)
 			backup := newStartupUpstream(t)
-			input := fmt.Sprintf("forward . %s %s {\nstart_failed\npolicy sequential\nhealth_check 10ms no_rec domain probe.example.\n%s\n}", primary.addr, backup.addr, tc.options)
+			input := fmt.Sprintf("forward2 . %s %s {\nstart_failed\npolicy sequential\nhealth_check 10ms no_rec domain probe.example.\n%s\n}", primary.addr, backup.addr, tc.options)
 			fs, err := parseForward(caddy.NewTestController("dns", input))
 			if err != nil {
 				t.Fatal(err)
@@ -116,7 +116,7 @@ func TestStartFailedHealthAndRouting(t *testing.T) {
 
 func TestStartupHealthDefaultUnchanged(t *testing.T) {
 	u := newStartupUpstream(t)
-	fs, err := parseForward(caddy.NewTestController("dns", "forward . "+u.addr))
+	fs, err := parseForward(caddy.NewTestController("dns", "forward2 . "+u.addr))
 	if err != nil {
 		t.Fatal(err)
 	}

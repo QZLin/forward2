@@ -1,6 +1,6 @@
 //go:build gofuzz
 
-package forward
+package forward2
 
 import (
 	"github.com/coredns/coredns/plugin/pkg/dnstest"
@@ -21,7 +21,7 @@ func init() {
 	f.SetProxy(proxy.NewProxy("FuzzForwardPlugin2", s.Addr, "udp"))
 }
 
-// Fuzz fuzzes forward.
+// Fuzz fuzzes forward2.
 func Fuzz(data []byte) int {
 	return fuzz.Do(f, data)
 }

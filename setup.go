@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"crypto/tls"
@@ -24,28 +24,28 @@ import (
 )
 
 func init() {
-	plugin.Register("forward", setup)
+	plugin.Register("forward2", setup)
 }
 
 func setup(c *caddy.Controller) error {
 	fs, err := parseForward(c)
 	if err != nil {
-		return plugin.Error("forward", err)
+		return plugin.Error("forward2", err)
 	}
 	for i := range fs {
 		f := fs[i]
 		if len(f.toEntries) > max {
-			return plugin.Error("forward", fmt.Errorf("more than %d TOs configured: %d", max, len(f.toEntries)))
+			return plugin.Error("forward2", fmt.Errorf("more than %d TOs configured: %d", max, len(f.toEntries)))
 		}
 
 		if i == len(fs)-1 {
-			// last forward: point next to next plugin
+			// last forward2: point next to next plugin
 			dnsserver.GetConfig(c).AddPlugin(func(next plugin.Handler) plugin.Handler {
 				f.Next = next
 				return f
 			})
 		} else {
-			// middle forward: point next to next forward
+			// middle forward2: point next to next forward2
 			nextForward := fs[i+1]
 			dnsserver.GetConfig(c).AddPlugin(func(plugin.Handler) plugin.Handler {
 				f.Next = nextForward
@@ -203,17 +203,17 @@ func parseStanza(c *caddy.Controller) (*Forward, error) {
 		trans, h := parse.Transport(host)
 
 		if !allowedTrans[trans] {
-			return f, fmt.Errorf("'%s' is not supported as a destination protocol in forward: %s", trans, host)
+			return f, fmt.Errorf("'%s' is not supported as a destination protocol in forward2: %s", trans, host)
 		}
 		if (trans == transport.TLS || trans == transport.QUIC) && serverName != "" {
 			if f.tlsServerName != "" {
-				return f, fmt.Errorf("both forward ('%s') and proxy level ('%s') TLS servernames are set for upstream proxy '%s'", f.tlsServerName, serverName, host)
+				return f, fmt.Errorf("both forward2 ('%s') and proxy level ('%s') TLS servernames are set for upstream proxy '%s'", f.tlsServerName, serverName, host)
 			}
 
 			tlsServerNames[i] = serverName
 			perServerNameProxyCount[serverName]++
 		}
-		p := proxy.NewProxy("forward", h, trans)
+		p := proxy.NewProxy("forward2", h, trans)
 		f.proxies = append(f.proxies, p)
 		transports[i] = trans
 	}

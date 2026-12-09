@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"strings"
@@ -15,11 +15,11 @@ func TestSetupPolicy(t *testing.T) {
 		expectedErr    string
 	}{
 		// positive
-		{"forward . 127.0.0.1 {\npolicy random\n}\n", false, "random", ""},
-		{"forward . 127.0.0.1 {\npolicy round_robin\n}\n", false, "round_robin", ""},
-		{"forward . 127.0.0.1 {\npolicy sequential\n}\n", false, "sequential", ""},
+		{"forward2 . 127.0.0.1 {\npolicy random\n}\n", false, "random", ""},
+		{"forward2 . 127.0.0.1 {\npolicy round_robin\n}\n", false, "round_robin", ""},
+		{"forward2 . 127.0.0.1 {\npolicy sequential\n}\n", false, "sequential", ""},
 		// negative
-		{"forward . 127.0.0.1 {\npolicy random2\n}\n", true, "random", "unknown policy"},
+		{"forward2 . 127.0.0.1 {\npolicy random2\n}\n", true, "random", "unknown policy"},
 	}
 
 	for i, test := range tests {

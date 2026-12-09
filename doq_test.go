@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"context"
@@ -99,7 +99,7 @@ func TestForwardDoQIntegration(t *testing.T) {
 		serverResult <- nil
 	}()
 
-	c := caddy.NewTestController("dns", fmt.Sprintf(`forward . quic://%s {
+	c := caddy.NewTestController("dns", fmt.Sprintf(`forward2 . quic://%s {
 		tls_servername doq.test
 	}`, listener.Addr()))
 	fs, err := parseForward(c)

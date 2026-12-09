@@ -1,12 +1,12 @@
-# forward
+# forward2
 
 ## Name
 
-*forward* - facilitates proxying DNS messages to upstream resolvers.
+*forward2* - facilitates proxying DNS messages to upstream resolvers.
 
 ## Description
 
-The *forward* plugin re-uses already opened sockets to the upstreams. It supports UDP, TCP, 
+The *forward2* plugin re-uses already opened sockets to the upstreams. It supports UDP, TCP, 
 DNS-over-TLS, DNS-over-HTTPS and uses in band health checking.
 
 When it detects an error a health check is performed. This checks runs in a loop, performing each
@@ -24,12 +24,12 @@ connect to a random upstream (which may or may not work).
 In its most basic form, a simple forwarder uses this syntax:
 
 ~~~
-forward FROM TO...
+forward2 FROM TO...
 ~~~
 
 * **FROM** is the base domain to match for the request to be forwarded. Domains using CIDR notation
   that expand to multiple reverse zones are not fully supported; only the first expanded zone is used.
-* **TO...** are the destination endpoints to forward to. The **TO** syntax allows you to specify
+* **TO...** are the destination endpoints to forward2 to. The **TO** syntax allows you to specify
   a protocol, `tls://9.9.9.9`, `quic://94.140.14.14`, `https://9.9.9.9` (DoH defaults to `/dns-query` path) or `dns://` (or no protocol)
   for plain DNS. The number of upstreams is limited to 15. In addition to IP addresses and files (like `/etc/resolv.conf`), **TO** can also be
   a hostname (e.g., `my-dns.svc.cluster.local`). Hostnames are resolved to IP addresses at startup and are treated as
@@ -42,7 +42,7 @@ during the exchange the next upstream in the list is tried.
 Extra knobs are available with an expanded syntax:
 
 ~~~
-forward FROM TO... {
+forward2 FROM TO... {
     except IGNORED_NAMES...
     force_tcp
     prefer_udp
@@ -139,10 +139,10 @@ The maximum TLS version, TLS 1.2 cipher suites, and key exchange mechanisms use 
   response does not count as a health failure. When choosing a value for **MAX**, pick a number
   at least greater than the expected *upstream query rate* * *latency* of the upstream servers.
   As an upper bound for **MAX**, consider that each concurrent query will use about 2kb of memory.
-* `next` If the `RCODE` (i.e. `NXDOMAIN`) is returned by the remote then execute the next plugin. If no next plugin is defined, or the next plugin is not a `forward` plugin, this setting is ignored
-* `next_on_nodata` If `NOERROR` is returned by the remote, but an empty answer section (`NODATA`) was provided, execute the next `forward` plugin, if configured.
+* `next` If the `RCODE` (i.e. `NXDOMAIN`) is returned by the remote then execute the next plugin. If no next plugin is defined, or the next plugin is not a `forward2` plugin, this setting is ignored
+* `next_on_nodata` If `NOERROR` is returned by the remote, but an empty answer section (`NODATA`) was provided, execute the next `forward2` plugin, if configured.
 * `failfast_all_unhealthy_upstreams` - determines the handling of requests when all upstream servers are unhealthy and unresponsive to health checks. Enabling this option will immediately return SERVFAIL responses for all requests. By default, requests are sent to a random upstream.
-* `failover` - By default when a DNS lookup fails to return a DNS response (e.g. timeout), _forward_ will attempt a lookup on the next upstream server. The `failover` option will make _forward_ do the same for any response with a response code matching an `RCODE` ( e.g. `SERVFAIL`、`REFUSED`). `NOERROR` cannot be used. If all upstreams have been tried, the response from the last attempt is returned.
+* `failover` - By default when a DNS lookup fails to return a DNS response (e.g. timeout), _forward2_ will attempt a lookup on the next upstream server. The `failover` option will make _forward2_ do the same for any response with a response code matching an `RCODE` ( e.g. `SERVFAIL`、`REFUSED`). `NOERROR` cannot be used. If all upstreams have been tried, the response from the last attempt is returned.
 * `source_address` **IP** - set the address to use for all outgoing requests as source address (also health check query). This works reliably when upstream servers are reachable from that address. However, if upstream servers belong to different networks, care must be taken. The selected source address may not be valid for all upstreams, and responses may fail if return routing is not properly configured. In such cases, make sure that upstream servers have a route back to the configured source address.
 * `resolver` **IP[:PORT] [IP[:PORT]...]** specifies one or more DNS resolver addresses used to resolve hostname-based **TO** endpoints at startup. If not specified, the system resolver (`/etc/resolv.conf`) is used. Each address is either a bare IP (IPv4 or IPv6, port 53 assumed) or `IP:port`. Multiple addresses can be specified for redundancy.
 * `qtype_for_metrics` **TYPES...** adds `query_name` and `query_type` labels to request-duration
@@ -151,7 +151,7 @@ The maximum TLS version, TLS 1.2 cipher suites, and key exchange mechanisms use 
   questions of type ANY, not all query types. This option may appear once per stanza and is disabled
   by default. See **Query labels** for cardinality, retention, and aggregation.
 
-The client certificate, key, and CA configuration is global for one `forward` stanza. For DoT and DoQ,
+The client certificate, key, and CA configuration is global for one `forward2` stanza. For DoT and DoQ,
 use the `%servername` endpoint form when upstreams in the same stanza require different TLS server names.
 
 On each endpoint, the timeouts for communication are set as follows:
@@ -168,36 +168,36 @@ On each endpoint, the timeouts for communication are set as follows:
 
 ## Metadata
 
-The forward plugin will publish the following metadata, if the *metadata*
+The forward2 plugin will publish the following metadata, if the *metadata*
 plugin is also enabled:
 
-* `forward/upstream`: the upstream used to forward the request
+* `forward2/upstream`: the upstream used to forward2 the request
 
 ## Metrics
 
 If monitoring is enabled (via the *prometheus* plugin) then the following metric are exported:
 
-* `coredns_forward_healthcheck_broken_total{}` - count of when all upstreams are unhealthy,
+* `coredns_forward2_healthcheck_broken_total{}` - count of when all upstreams are unhealthy,
   and we are randomly (this always uses the `random` policy) spraying to an upstream.
-* `coredns_forward_max_concurrent_rejects_total{}` - count of queries rejected because the
+* `coredns_forward2_max_concurrent_rejects_total{}` - count of queries rejected because the
   number of concurrent queries were at maximum.
-* `coredns_proxy_request_duration_seconds{proxy_name="forward", to, rcode}` - histogram per upstream, RCODE
-* `coredns_proxy_healthcheck_failures_total{proxy_name="forward", to, rcode}`- count of failed health checks per upstream.
-* `coredns_proxy_conn_cache_hits_total{proxy_name="forward", to, proto}`- count of connection cache hits per upstream and protocol.
-* `coredns_proxy_conn_cache_misses_total{proxy_name="forward", to, proto}` - count of connection cache misses per upstream and protocol.
+* `coredns_proxy_request_duration_seconds{proxy_name="forward2", to, rcode}` - histogram per upstream, RCODE
+* `coredns_proxy_healthcheck_failures_total{proxy_name="forward2", to, rcode}`- count of failed health checks per upstream.
+* `coredns_proxy_conn_cache_hits_total{proxy_name="forward2", to, proto}`- count of connection cache hits per upstream and protocol.
+* `coredns_proxy_conn_cache_misses_total{proxy_name="forward2", to, proto}` - count of connection cache misses per upstream and protocol.
 
 Where `to` is one of the upstream servers (**TO** from the config), `rcode` is the returned RCODE
 from the upstream, `proto` is the transport protocol like `udp`, `tcp`, `tcp-tls`, `quic`, `https`.
 
 The following metrics have recently been deprecated:
-* `coredns_forward_healthcheck_failures_total{to, rcode}`
-  * Can be replaced with `coredns_proxy_healthcheck_failures_total{proxy_name="forward", to, rcode}`
-* `coredns_forward_requests_total{to}`
-  * Can be replaced with `sum(coredns_proxy_request_duration_seconds_count{proxy_name="forward", to})`
-* `coredns_forward_responses_total{to, rcode}`
-  * Can be replaced with `coredns_proxy_request_duration_seconds_count{proxy_name="forward", to, rcode}`
-* `coredns_forward_request_duration_seconds{to, rcode}`
-  * Can be replaced with `coredns_proxy_request_duration_seconds{proxy_name="forward", to, rcode}`
+* `coredns_forward2_healthcheck_failures_total{to, rcode}`
+  * Can be replaced with `coredns_proxy_healthcheck_failures_total{proxy_name="forward2", to, rcode}`
+* `coredns_forward2_requests_total{to}`
+  * Can be replaced with `sum(coredns_proxy_request_duration_seconds_count{proxy_name="forward2", to})`
+* `coredns_forward2_responses_total{to, rcode}`
+  * Can be replaced with `coredns_proxy_request_duration_seconds_count{proxy_name="forward2", to, rcode}`
+* `coredns_forward2_request_duration_seconds{to, rcode}`
+  * Can be replaced with `coredns_proxy_request_duration_seconds{proxy_name="forward2", to, rcode}`
 
 ### Query labels
 
@@ -227,10 +227,10 @@ keeping ordinary metrics for other forwarded names:
 ~~~ corefile
 . {
     prometheus localhost:9153
-    forward cluster.local 192.0.2.53 {
+    forward2 cluster.local 192.0.2.53 {
         qtype_for_metrics A AAAA
     }
-    forward . 192.0.2.53
+    forward2 . 192.0.2.53
 }
 ~~~
 
@@ -239,7 +239,7 @@ required. To inspect cumulative counts by query name, type and upstream:
 
 ~~~ promql
 sum by (query_name, query_type, to) (
-    coredns_proxy_request_duration_seconds_count{proxy_name="forward", query_name!=""}
+    coredns_proxy_request_duration_seconds_count{proxy_name="forward2", query_name!=""}
 )
 ~~~
 
@@ -248,13 +248,13 @@ To calculate the 99th percentile duration by query name and type from classic hi
 ~~~ promql
 histogram_quantile(0.99,
     sum by (le, query_name, query_type) (
-        rate(coredns_proxy_request_duration_seconds_bucket{proxy_name="forward", query_name!=""}[5m])
+        rate(coredns_proxy_request_duration_seconds_bucket{proxy_name="forward2", query_name!=""}[5m])
     )
 )
 ~~~
 
 For the scoped configuration above, a nonzero
-`coredns_proxy_request_duration_seconds_count{proxy_name="forward", query_name!=""}`
+`coredns_proxy_request_duration_seconds_count{proxy_name="forward2", query_name!=""}`
 can also identify unexpected internal forwarding in an alert rule, retaining the query labels on
 the alert. The count is cumulative since that series was created; it is not a count for a recent
 time window.
@@ -265,23 +265,23 @@ Proxy all requests within `example.org.` to a nameserver running on a different 
 
 ~~~ corefile
 example.org {
-    forward . 127.0.0.1:9005
+    forward2 . 127.0.0.1:9005
 }
 ~~~
 
 Send all requests within `lab.example.local.` to `10.20.0.1`, all requests within `example.local.` (and not in
 `lab.example.local.`) to `10.0.0.1`, all others requests to the servers defined in `/etc/resolv.conf`, and
-caches results. Note that a CoreDNS server configured with multiple _forward_ plugins in a server block will evaluate those
-forward plugins in the order they are listed when serving a request.  Therefore, subdomains should be
+caches results. Note that a CoreDNS server configured with multiple _forward2_ plugins in a server block will evaluate those
+forward2 plugins in the order they are listed when serving a request.  Therefore, subdomains should be
 placed before parent domains otherwise subdomain requests will be forwarded to the parent domain's upstream.
 Accordingly, in this example `lab.example.local` is before `example.local`, and `example.local` is before `.`.
 
 ~~~ corefile
 . {
     cache
-    forward lab.example.local 10.20.0.1
-    forward example.local 10.0.0.1
-    forward . /etc/resolv.conf
+    forward2 lab.example.local 10.20.0.1
+    forward2 example.local 10.0.0.1
+    forward2 . /etc/resolv.conf
 }
 ~~~
 
@@ -291,15 +291,15 @@ chains (and thus 3 separate instances of _cache_).
 ~~~ corefile
 lab.example.local {
     cache
-    forward . 10.20.0.1
+    forward2 . 10.20.0.1
 }
 example.local {
     cache
-    forward . 10.0.0.1
+    forward2 . 10.0.0.1
 }
 . {
     cache
-    forward . /etc/resolv.conf
+    forward2 . /etc/resolv.conf
 }
 ~~~
 
@@ -307,7 +307,7 @@ Load balance all requests between three resolvers, one of which has a IPv6 addre
 
 ~~~ corefile
 . {
-    forward . 10.0.0.10:53 10.0.0.11:1053 [2003::1]:53
+    forward2 . 10.0.0.10:53 10.0.0.11:1053 [2003::1]:53
 }
 ~~~
 
@@ -315,7 +315,7 @@ Forward everything except requests to `example.org`
 
 ~~~ corefile
 . {
-    forward . 10.0.0.10:1234 {
+    forward2 . 10.0.0.10:1234 {
         except example.org
     }
 }
@@ -325,7 +325,7 @@ Proxy everything except `example.org` using the host's `resolv.conf`'s nameserve
 
 ~~~ corefile
 . {
-    forward . /etc/resolv.conf {
+    forward2 . /etc/resolv.conf {
         except example.org
     }
 }
@@ -338,7 +338,7 @@ service with health checks.
 
 ~~~ corefile
 . {
-    forward . tls://9.9.9.9 {
+    forward2 . tls://9.9.9.9 {
        tls_servername dns.quad9.net
        health_check 5s
     }
@@ -347,12 +347,12 @@ service with health checks.
 ~~~
 
 The following example uses DNS-over-QUIC (DoQ). DoQ uses UDP port 853 by default and multiplexes
-concurrent queries over separate streams on one QUIC connection. The `forward` plugin's single-message
+concurrent queries over separate streams on one QUIC connection. The `forward2` plugin's single-message
 exchange path does not support AXFR or IXFR over DoQ; those requests return `NOTIMP`.
 
 ~~~ corefile
 . {
-    forward . quic://94.140.14.14 {
+    forward2 . quic://94.140.14.14 {
        tls_servername dns.adguard-dns.com
        health_check 5s
     }
@@ -365,7 +365,7 @@ path (custom paths are not supported).
 
 ~~~ corefile
 . {
-    forward . https://9.9.9.9 {
+    forward2 . https://9.9.9.9 {
        tls_servername dns.quad9.net
        health_check 5s
     }
@@ -377,7 +377,7 @@ Or configure other domain name for health check requests
 
 ~~~ corefile
 . {
-    forward . tls://9.9.9.9 {
+    forward2 . tls://9.9.9.9 {
        tls_servername dns.quad9.net
        health_check 5s domain example.org
     }
@@ -389,7 +389,7 @@ Or with multiple upstreams from the same provider
 
 ~~~ corefile
 . {
-    forward . tls://1.1.1.1 tls://1.0.0.1 {
+    forward2 . tls://1.1.1.1 tls://1.0.0.1 {
        tls_servername cloudflare-dns.com
        health_check 5s
     }
@@ -401,17 +401,17 @@ Or when you have multiple DoT upstreams with different `tls_servername`s, you ca
 
 ~~~ corefile
 . {
-    forward . 127.0.0.1:5301 127.0.0.1:5302
+    forward2 . 127.0.0.1:5301 127.0.0.1:5302
 }
 
 .:5301 {
-    forward . tls://8.8.8.8 tls://8.8.4.4 {
+    forward2 . tls://8.8.8.8 tls://8.8.4.4 {
         tls_servername dns.google
     }
 }
 
 .:5302 {
-    forward . tls://1.1.1.1 tls://1.0.0.1 {
+    forward2 . tls://1.1.1.1 tls://1.0.0.1 {
         tls_servername cloudflare-dns.com
     }
 }
@@ -421,13 +421,13 @@ The following would try 1.2.3.4 first. If the response is `NXDOMAIN`, try 5.6.7.
 
 ~~~ corefile
 . {
-  forward . 1.2.3.4 {
+  forward2 . 1.2.3.4 {
     next NXDOMAIN
   }
-  forward . 5.6.7.8 {
+  forward2 . 5.6.7.8 {
     next NXDOMAIN
   }
-  forward . 9.0.1.2 {
+  forward2 . 9.0.1.2 {
   }
 }
 ~~~
@@ -436,7 +436,7 @@ In the following example, if the response from `1.2.3.4` is `SERVFAIL` or `REFUS
 
 ~~~ corefile
 . {
-  forward . 1.2.3.4 5.6.7.8 9.0.1.2 {
+  forward2 . 1.2.3.4 5.6.7.8 9.0.1.2 {
      policy sequential
      failover SERVFAIL REFUSED
   }
@@ -447,7 +447,7 @@ Forward to an upstream identified by hostname, using a specific resolver to look
 
 ~~~ txt
 . {
-    forward . dns.example.local {
+    forward2 . dns.example.local {
         resolver 10.0.0.1
     }
 }

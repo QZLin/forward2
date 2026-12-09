@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"fmt"
@@ -32,7 +32,7 @@ func TestQueryMetricsConfiguration(t *testing.T) {
 		{"duplicate option", "qtype_for_metrics A\nqtype_for_metrics AAAA", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c := caddy.NewTestController("dns", "forward . 127.0.0.1 {\n"+tc.option+"\n}")
+			c := caddy.NewTestController("dns", "forward2 . 127.0.0.1 {\n"+tc.option+"\n}")
 			_, err := parseForward(c)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("parseForward() error = %v, want error %v", err, tc.wantErr)
@@ -54,7 +54,7 @@ func TestQueryMetricsFailover(t *testing.T) {
 		}
 		upstreams = append(upstreams, net.JoinHostPort("127.0.0.1", port))
 	}
-	c := caddy.NewTestController("dns", fmt.Sprintf(`forward . %s %s {
+	c := caddy.NewTestController("dns", fmt.Sprintf(`forward2 . %s %s {
  policy sequential
  failover SERVFAIL
  qtype_for_metrics A
@@ -84,7 +84,7 @@ func TestQueryMetricsFailover(t *testing.T) {
 				for _, label := range metric.GetLabel() {
 					labels[label.GetName()] = label.GetValue()
 				}
-				if labels["proxy_name"] != "forward" || (labels["to"] != upstreams[0] && labels["to"] != upstreams[1]) {
+				if labels["proxy_name"] != "forward2" || (labels["to"] != upstreams[0] && labels["to"] != upstreams[1]) {
 					continue
 				}
 				wantLabels := 3

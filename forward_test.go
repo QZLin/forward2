@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"context"
@@ -51,7 +51,7 @@ func TestList(t *testing.T) {
 }
 
 func TestSetTapPlugin(t *testing.T) {
-	input := `forward . 127.0.0.1
+	input := `forward2 . 127.0.0.1
 	dnstap /tmp/dnstap.sock full
 	dnstap tcp://example.com:6000
 	`
@@ -69,9 +69,9 @@ func TestSetTapPlugin(t *testing.T) {
 		t.Fatal(err)
 	}
 	dnsserver.NewServer("", []*dnsserver.Config{dnsserver.GetConfig(c)})
-	f, ok := dnsserver.GetConfig(c).Handler("forward").(*Forward)
+	f, ok := dnsserver.GetConfig(c).Handler("forward2").(*Forward)
 	if !ok {
-		t.Fatal("Expected a forward plugin")
+		t.Fatal("Expected a forward2 plugin")
 	}
 	tap, ok := dnsserver.GetConfig(c).Handler("dnstap").(*dnstap.Dnstap)
 	if !ok {
@@ -125,7 +125,7 @@ func TestForward_Regression_NoBusyLoop(t *testing.T) {
 			f.maxConnectAttemptsSet = true
 
 			// Assume nothing is listening on this port, so the connection will be refused.
-			p := proxy.NewProxy("forward", "127.0.0.1:54321", "tcp")
+			p := proxy.NewProxy("forward2", "127.0.0.1:54321", "tcp")
 			f.SetProxy(p)
 
 			// Create a mock tracer to count the number of connection attempts.
@@ -191,7 +191,7 @@ func TestForward_DefaultConnectAttemptCap(t *testing.T) {
 					t.Fatalf("failed to close upstream listener: %v", err)
 				}
 				upstreams = append(upstreams, upstream)
-				f.SetProxy(proxy.NewProxy("forward", upstream, "tcp"))
+				f.SetProxy(proxy.NewProxy("forward2", upstream, "tcp"))
 			}
 
 			tracer := mocktracer.New()
@@ -259,15 +259,15 @@ func TestForward_NextOnNodata(t *testing.T) {
 			var config string
 			if tc.nextOnNodata {
 				config = `
-					forward . %s {
+					forward2 . %s {
 						next_on_nodata
 					}
-					forward . %s
+					forward2 . %s
 					`
 			} else {
 				config = `
-					forward . %s
-					forward . %s
+					forward2 . %s
+					forward2 . %s
 					`
 			}
 			c := caddy.NewTestController("dns", fmt.Sprintf(config, s1.Addr, s2.Addr))
@@ -276,7 +276,7 @@ func TestForward_NextOnNodata(t *testing.T) {
 				t.Errorf("Failed to create forwarder: %s", err)
 			}
 			if x := len(fs); x != 2 {
-				t.Errorf("Failed to create two forward instances")
+				t.Errorf("Failed to create two forward2 instances")
 			}
 			f := fs[0]
 			f.Next = fs[1]
@@ -331,7 +331,7 @@ func TestForwardFailoverStopsAfterAllUpstreams(t *testing.T) {
 	})
 	defer s2.Close()
 
-	c := caddy.NewTestController("dns", fmt.Sprintf(`forward . %s %s {
+	c := caddy.NewTestController("dns", fmt.Sprintf(`forward2 . %s %s {
 		policy sequential
 		failover SERVFAIL
 	}`, s1.Addr, s2.Addr))
@@ -395,7 +395,7 @@ func TestForwardDoesNotRetryLocalPackError(t *testing.T) {
 	f.maxConnectAttemptsSet = true
 	f.opts.ForceTCP = true
 	f.proxies = []*proxy.Proxy{
-		proxy.NewProxy("forward", "127.0.0.1:1", transport.DNS),
+		proxy.NewProxy("forward2", "127.0.0.1:1", transport.DNS),
 	}
 
 	tracer := mocktracer.New()

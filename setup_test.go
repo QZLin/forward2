@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"context"
@@ -31,30 +31,30 @@ func TestSetup(t *testing.T) {
 		expectedErr     string
 	}{
 		// positive
-		{"forward . 127.0.0.1", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain example.org\n}\n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "example.org."}, ""},
-		{"forward . 127.0.0.1 {\nexcept miek.nl\n}\n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1 {\nmax_fails 3\n}\n", false, ".", nil, 3, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1 {\nforce_tcp\n}\n", false, ".", nil, 2, proxy.Options{ForceTCP: true, HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1 {\nprefer_udp\n}\n", false, ".", nil, 2, proxy.Options{PreferUDP: true, HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1 {\nforce_tcp\nprefer_udp\n}\n", false, ".", nil, 2, proxy.Options{PreferUDP: true, ForceTCP: true, HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1:53", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1:8080", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . [::1]:53", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . [2003::1]:53", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . 127.0.0.1 \n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward 10.9.3.0/18 127.0.0.1", false, "0.9.10.in-addr.arpa.", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{`forward . ::1
-		forward com ::2`, false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "plugin"},
-		{"forward . tls://[2400:3200::1%dns.alidns.com]:853 {\ntls\n}\n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . https://127.0.0.1 \n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
-		{"forward . quic://127.0.0.1 \n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain example.org\n}\n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "example.org."}, ""},
+		{"forward2 . 127.0.0.1 {\nexcept miek.nl\n}\n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1 {\nmax_fails 3\n}\n", false, ".", nil, 3, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1 {\nforce_tcp\n}\n", false, ".", nil, 2, proxy.Options{ForceTCP: true, HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1 {\nprefer_udp\n}\n", false, ".", nil, 2, proxy.Options{PreferUDP: true, HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1 {\nforce_tcp\nprefer_udp\n}\n", false, ".", nil, 2, proxy.Options{PreferUDP: true, ForceTCP: true, HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1:53", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1:8080", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . [::1]:53", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . [2003::1]:53", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . 127.0.0.1 \n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 10.9.3.0/18 127.0.0.1", false, "0.9.10.in-addr.arpa.", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{`forward2 . ::1
+		forward2 com ::2`, false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "plugin"},
+		{"forward2 . tls://[2400:3200::1%dns.alidns.com]:853 {\ntls\n}\n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . https://127.0.0.1 \n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
+		{"forward2 . quic://127.0.0.1 \n", false, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, ""},
 		// negative
-		{"forward . https://1.1.1.1/ \n", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "paths are not allowed in HTTPS upstream addresses"},
-		{"forward . a27.0.0.1", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "failed to resolve"},
-		{"forward . 127.0.0.1 {\nblaatl\n}\n", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "unknown property"},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain\n}\n", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "Wrong argument count or unexpected line ending after 'domain'"},
-		{"forward xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 127.0.0.1 \n", true, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "unable to normalize 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"},
+		{"forward2 . https://1.1.1.1/ \n", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "paths are not allowed in HTTPS upstream addresses"},
+		{"forward2 . a27.0.0.1", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "failed to resolve"},
+		{"forward2 . 127.0.0.1 {\nblaatl\n}\n", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "unknown property"},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain\n}\n", true, "", nil, 0, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "Wrong argument count or unexpected line ending after 'domain'"},
+		{"forward2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 127.0.0.1 \n", true, ".", nil, 2, proxy.Options{HCRecursionDesired: true, HCDomain: "."}, "unable to normalize 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"},
 	}
 
 	for i, test := range tests {
@@ -96,7 +96,7 @@ func TestSetup(t *testing.T) {
 }
 
 func TestSetupKeepsDoTAndDoQAtSameAddress(t *testing.T) {
-	c := caddy.NewTestController("dns", `forward . tls://127.0.0.1 quic://127.0.0.1`)
+	c := caddy.NewTestController("dns", `forward2 . tls://127.0.0.1 quic://127.0.0.1`)
 	fs, err := parseForward(c)
 	if err != nil {
 		t.Fatalf("parseForward() failed: %v", err)
@@ -113,11 +113,11 @@ func TestSourceAddress(t *testing.T) {
 		expectedErr           string
 	}{
 
-		{"forward . 127.0.0.1 {\nsource_address 192.0.2.1\n}\n", net.ParseIP("192.0.2.1"), ""},
-		{"forward . 127.0.0.1 {\nsource_address not-an-ip\n}\n", nil, "invalid IP address"},
-		{"forward . 127.0.0.1 {\nsource_address 2001:0db8:85a3:0000:1319:8a2e:0370:7344\n}\n", net.ParseIP("2001:0db8:85a3:0000:1319:8a2e:0370:7344"), ""},
-		{"forward . 127.0.0.1 {\nsource_address ::ffff:192.0.2.1\n}\n", net.ParseIP("192.0.2.1"), ""},
-		{"forward . 127.0.0.1 {\nsource_address \n}\n", nil, "Error during parsing: Wrong argument count or unexpected line ending after 'source_address'"},
+		{"forward2 . 127.0.0.1 {\nsource_address 192.0.2.1\n}\n", net.ParseIP("192.0.2.1"), ""},
+		{"forward2 . 127.0.0.1 {\nsource_address not-an-ip\n}\n", nil, "invalid IP address"},
+		{"forward2 . 127.0.0.1 {\nsource_address 2001:0db8:85a3:0000:1319:8a2e:0370:7344\n}\n", net.ParseIP("2001:0db8:85a3:0000:1319:8a2e:0370:7344"), ""},
+		{"forward2 . 127.0.0.1 {\nsource_address ::ffff:192.0.2.1\n}\n", net.ParseIP("192.0.2.1"), ""},
+		{"forward2 . 127.0.0.1 {\nsource_address \n}\n", nil, "Error during parsing: Wrong argument count or unexpected line ending after 'source_address'"},
 	}
 
 	for i, test := range tests {
@@ -195,39 +195,39 @@ func TestSetupTLS(t *testing.T) {
 		expectedErr        string
 	}{
 		// positive
-		{`forward . tls://127.0.0.1 {
+		{`forward2 . tls://127.0.0.1 {
 				tls_servername dns
 			}`, false, "dns", ""},
-		{`forward . tls://127.0.0.1%example.net {
+		{`forward2 . tls://127.0.0.1%example.net {
 				tls
 			}`, false, "example.net", ""},
-		{`forward . tls://127.0.0.1%example.net:854 tls://127.0.0.2%example.net tls://fe80::1%example.com {
+		{`forward2 . tls://127.0.0.1%example.net:854 tls://127.0.0.2%example.net tls://fe80::1%example.com {
 				tls
 			}`, false, "example.net", ""},
-		{`forward . tls://127.0.0.1%example.net:854 {
+		{`forward2 . tls://127.0.0.1%example.net:854 {
 				tls
 			}`, false, "example.net", ""},
-		{`forward . quic://127.0.0.1%doq.example:853 {
+		{`forward2 . quic://127.0.0.1%doq.example:853 {
 				tls
 			}`, false, "doq.example", ""},
 		// SNI specifications clash test
-		{`forward . tls://127.0.0.1%example.net:854 {
+		{`forward2 . tls://127.0.0.1%example.net:854 {
 				tls_servername foo
-			}`, true, "", "both forward ('foo') and proxy level ('example.net') TLS servernames are set for upstream proxy 'tls://127.0.0.1:854'"},
-		{`forward . quic://127.0.0.1%doq.example:853 {
+			}`, true, "", "both forward2 ('foo') and proxy level ('example.net') TLS servernames are set for upstream proxy 'tls://127.0.0.1:854'"},
+		{`forward2 . quic://127.0.0.1%doq.example:853 {
 				tls_servername foo
-			}`, true, "", "both forward ('foo') and proxy level ('doq.example') TLS servernames are set for upstream proxy 'quic://127.0.0.1:853'"},
-		{`forward . 127.0.0.1 {
+			}`, true, "", "both forward2 ('foo') and proxy level ('doq.example') TLS servernames are set for upstream proxy 'quic://127.0.0.1:853'"},
+		{`forward2 . 127.0.0.1 {
 				tls_servername dns
 			}`, false, "", ""},
-		{`forward . 127.0.0.1 {
+		{`forward2 . 127.0.0.1 {
 				tls
 			}`, false, "", ""},
-		{`forward . tls://127.0.0.1`, false, "", ""},
-		{`forward . tls://[2400:3200::1%dns.alidns.com]:853 {
+		{`forward2 . tls://127.0.0.1`, false, "", ""},
+		{`forward2 . tls://[2400:3200::1%dns.alidns.com]:853 {
 				tls
 			}`, false, "dns.alidns.com", ""},
-		{`forward . tls://[2400:3200::1]:853 {
+		{`forward2 . tls://[2400:3200::1]:853 {
 				tls
 				tls_servername dns.alidns.com
 			}`, false, "dns.alidns.com", ""},
@@ -273,8 +273,8 @@ func TestSetupTLSclientSessionCacheCount(t *testing.T) {
 	tests := []struct {
 		input string
 	}{
-		{`forward . tls://127.0.0.1%foo tls://127.0.0.2%foo tls://127.0.0.3%foo tls://127.0.0.4%bar tls://127.0.0.5%bar { }`},
-		{`forward . tls://127.0.0.1%foo tls://127.0.0.2%foo tls://127.0.0.3%bar tls://127.0.0.4%bar tls://127.0.0.5%bar { }`},
+		{`forward2 . tls://127.0.0.1%foo tls://127.0.0.2%foo tls://127.0.0.3%foo tls://127.0.0.4%bar tls://127.0.0.5%bar { }`},
+		{`forward2 . tls://127.0.0.1%foo tls://127.0.0.2%foo tls://127.0.0.3%bar tls://127.0.0.4%bar tls://127.0.0.5%bar { }`},
 	}
 	for i, test := range tests {
 		c := caddy.NewTestController("dns", test.input)
@@ -332,13 +332,13 @@ nameserver 10.10.255.253`), 0666); err != nil {
 		expectedNames []string
 	}{
 		// pass
-		{`forward . ` + resolv, false, "", []string{"10.10.255.252:53", "10.10.255.253:53"}},
+		{`forward2 . ` + resolv, false, "", []string{"10.10.255.252:53", "10.10.255.253:53"}},
 		// fail
-		{`forward . ` + nullResolv, true, "no valid upstream addresses found", nil},
+		{`forward2 . ` + nullResolv, true, "no valid upstream addresses found", nil},
 		// IPV6 with local zone
-		{`forward . ` + resolvIPV6, false, "", []string{"[0388:d254:7aec:6892:9f7f:e93b:5806:1b0f]:53"}},
-		// pass when empty forward file is found
-		{`forward . ` + emptyResolv + ` 127.0.0.1`, false, "", []string{"127.0.0.1:53"}},
+		{`forward2 . ` + resolvIPV6, false, "", []string{"[0388:d254:7aec:6892:9f7f:e93b:5806:1b0f]:53"}},
+		// pass when empty forward2 file is found
+		{`forward2 . ` + emptyResolv + ` 127.0.0.1`, false, "", []string{"127.0.0.1:53"}},
 	}
 
 	for i, test := range tests {
@@ -386,10 +386,10 @@ func TestSetupMaxConcurrent(t *testing.T) {
 		expectedErr string
 	}{
 		// positive
-		{"forward . 127.0.0.1 {\nmax_concurrent 1000\n}\n", false, 1000, ""},
+		{"forward2 . 127.0.0.1 {\nmax_concurrent 1000\n}\n", false, 1000, ""},
 		// negative
-		{"forward . 127.0.0.1 {\nmax_concurrent many\n}\n", true, 0, "invalid"},
-		{"forward . 127.0.0.1 {\nmax_concurrent -4\n}\n", true, 0, "negative"},
+		{"forward2 . 127.0.0.1 {\nmax_concurrent many\n}\n", true, 0, "invalid"},
+		{"forward2 . 127.0.0.1 {\nmax_concurrent -4\n}\n", true, 0, "negative"},
 	}
 
 	for i, test := range tests {
@@ -429,11 +429,11 @@ func TestSetupMaxConnectAttempts(t *testing.T) {
 		expectedErr string
 	}{
 
-		{"forward . 127.0.0.1 {\n}\n", false, 0, false, ""},
-		{"forward . 127.0.0.1 {\nmax_connect_attempts 0\n}\n", false, 0, true, ""},
-		{"forward . 127.0.0.1 {\nmax_connect_attempts 5\n}\n", false, 5, true, ""},
-		{"forward . 127.0.0.1 {\nmax_connect_attempts many\n}\n", true, 0, false, "invalid"},
-		{"forward . 127.0.0.1 {\nmax_connect_attempts -4\n}\n", true, 0, false, "invalid"},
+		{"forward2 . 127.0.0.1 {\n}\n", false, 0, false, ""},
+		{"forward2 . 127.0.0.1 {\nmax_connect_attempts 0\n}\n", false, 0, true, ""},
+		{"forward2 . 127.0.0.1 {\nmax_connect_attempts 5\n}\n", false, 5, true, ""},
+		{"forward2 . 127.0.0.1 {\nmax_connect_attempts many\n}\n", true, 0, false, "invalid"},
+		{"forward2 . 127.0.0.1 {\nmax_connect_attempts -4\n}\n", true, 0, false, "invalid"},
 	}
 
 	for i, test := range tests {
@@ -473,11 +473,11 @@ func TestSetupMaxIdleConns(t *testing.T) {
 		expectedVal int
 		expectedErr string
 	}{
-		{"forward . 127.0.0.1\n", false, 0, ""},
-		{"forward . 127.0.0.1 {\nmax_idle_conns 10\n}\n", false, 10, ""},
-		{"forward . 127.0.0.1 {\nmax_idle_conns 0\n}\n", false, 0, ""},
-		{"forward . 127.0.0.1 {\nmax_idle_conns many\n}\n", true, 0, "invalid"},
-		{"forward . 127.0.0.1 {\nmax_idle_conns -1\n}\n", true, 0, "negative"},
+		{"forward2 . 127.0.0.1\n", false, 0, ""},
+		{"forward2 . 127.0.0.1 {\nmax_idle_conns 10\n}\n", false, 10, ""},
+		{"forward2 . 127.0.0.1 {\nmax_idle_conns 0\n}\n", false, 0, ""},
+		{"forward2 . 127.0.0.1 {\nmax_idle_conns many\n}\n", true, 0, "invalid"},
+		{"forward2 . 127.0.0.1 {\nmax_idle_conns -1\n}\n", true, 0, "negative"},
 	}
 
 	for i, test := range tests {
@@ -517,19 +517,19 @@ func TestSetupHealthCheck(t *testing.T) {
 		expectedErr    string
 	}{
 		// positive
-		{"forward . 127.0.0.1\n", false, true, ".", ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s\n}\n", false, true, ".", ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s no_rec\n}\n", false, false, ".", ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s no_rec domain example.org\n}\n", false, false, "example.org.", ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain example.org\n}\n", false, true, "example.org.", ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain .\n}\n", false, true, ".", ""},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain example.org.\n}\n", false, true, "example.org.", ""},
+		{"forward2 . 127.0.0.1\n", false, true, ".", ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s\n}\n", false, true, ".", ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s no_rec\n}\n", false, false, ".", ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s no_rec domain example.org\n}\n", false, false, "example.org.", ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain example.org\n}\n", false, true, "example.org.", ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain .\n}\n", false, true, ".", ""},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain example.org.\n}\n", false, true, "example.org.", ""},
 		// negative
-		{"forward . 127.0.0.1 {\nhealth_check no_rec\n}\n", true, true, ".", "time: invalid duration"},
-		{"forward . 127.0.0.1 {\nhealth_check domain example.org\n}\n", true, true, "example.org", "time: invalid duration"},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s rec\n}\n", true, true, ".", "health_check: unknown option rec"},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain\n}\n", true, true, ".", "Wrong argument count or unexpected line ending after 'domain'"},
-		{"forward . 127.0.0.1 {\nhealth_check 0.5s domain example..org\n}\n", true, true, ".", "health_check: invalid domain name"},
+		{"forward2 . 127.0.0.1 {\nhealth_check no_rec\n}\n", true, true, ".", "time: invalid duration"},
+		{"forward2 . 127.0.0.1 {\nhealth_check domain example.org\n}\n", true, true, "example.org", "time: invalid duration"},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s rec\n}\n", true, true, ".", "health_check: unknown option rec"},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain\n}\n", true, true, ".", "Wrong argument count or unexpected line ending after 'domain'"},
+		{"forward2 . 127.0.0.1 {\nhealth_check 0.5s domain example..org\n}\n", true, true, ".", "health_check: invalid domain name"},
 	}
 
 	for i, test := range tests {
@@ -563,9 +563,9 @@ func TestSetupHealthCheck(t *testing.T) {
 
 func TestMultiForward(t *testing.T) {
 	input := `
-      forward 1st.example.org 10.0.0.1
-      forward 2nd.example.org 10.0.0.2
-      forward 3rd.example.org 10.0.0.3
+      forward2 1st.example.org 10.0.0.1
+      forward2 2nd.example.org 10.0.0.2
+      forward2 3rd.example.org 10.0.0.3
     `
 
 	c := caddy.NewTestController("dns", input)
@@ -579,10 +579,10 @@ func TestMultiForward(t *testing.T) {
 	}
 
 	if f1.from != "1st.example.org." {
-		t.Errorf("expected first forward from \"1st.example.org.\", got %q", f1.from)
+		t.Errorf("expected first forward2 from \"1st.example.org.\", got %q", f1.from)
 	}
 	if f1.Next == nil {
-		t.Fatal("expected first forward to point to next forward instance, not nil")
+		t.Fatal("expected first forward2 to point to next forward2 instance, not nil")
 	}
 
 	f2, ok := f1.Next.(*Forward)
@@ -590,10 +590,10 @@ func TestMultiForward(t *testing.T) {
 		t.Fatalf("expected second plugin to be Forward, got %v", reflect.TypeOf(f1.Next))
 	}
 	if f2.from != "2nd.example.org." {
-		t.Errorf("expected second forward from \"2nd.example.org.\", got %q", f2.from)
+		t.Errorf("expected second forward2 from \"2nd.example.org.\", got %q", f2.from)
 	}
 	if f2.Next == nil {
-		t.Fatal("expected second forward to point to third forward instance, got nil")
+		t.Fatal("expected second forward2 to point to third forward2 instance, got nil")
 	}
 
 	f3, ok := f2.Next.(*Forward)
@@ -601,7 +601,7 @@ func TestMultiForward(t *testing.T) {
 		t.Fatalf("expected third plugin to be Forward, got %v", reflect.TypeOf(f2.Next))
 	}
 	if f3.from != "3rd.example.org." {
-		t.Errorf("expected third forward from \"3rd.example.org.\", got %q", f3.from)
+		t.Errorf("expected third forward2 from \"3rd.example.org.\", got %q", f3.from)
 	}
 	if f3.Next != nil {
 		t.Error("expected third plugin to be last, but Next is not nil")
@@ -613,22 +613,22 @@ func TestNextAlternate(t *testing.T) {
 		input    string
 		expected []int
 	}{
-		{"forward . 127.0.0.1 {\nnext NXDOMAIN\n}\n", []int{dns.RcodeNameError}},
-		{"forward . 127.0.0.1 {\nnext SERVFAIL\n}\n", []int{dns.RcodeServerFailure}},
-		{"forward . 127.0.0.1 {\nnext NXDOMAIN SERVFAIL\n}\n", []int{dns.RcodeNameError, dns.RcodeServerFailure}},
-		{"forward . 127.0.0.1 {\nnext NXDOMAIN SERVFAIL REFUSED\n}\n", []int{dns.RcodeNameError, dns.RcodeServerFailure, dns.RcodeRefused}},
+		{"forward2 . 127.0.0.1 {\nnext NXDOMAIN\n}\n", []int{dns.RcodeNameError}},
+		{"forward2 . 127.0.0.1 {\nnext SERVFAIL\n}\n", []int{dns.RcodeServerFailure}},
+		{"forward2 . 127.0.0.1 {\nnext NXDOMAIN SERVFAIL\n}\n", []int{dns.RcodeNameError, dns.RcodeServerFailure}},
+		{"forward2 . 127.0.0.1 {\nnext NXDOMAIN SERVFAIL REFUSED\n}\n", []int{dns.RcodeNameError, dns.RcodeServerFailure, dns.RcodeRefused}},
 	}
 	for i, test := range testsValid {
 		c := caddy.NewTestController("dns", test.input)
 		f, err := parseForward(c)
-		forward := f[0]
+		forward2 := f[0]
 		if err != nil {
 			t.Errorf("Test %d: %v", i, err)
 		}
-		if len(forward.nextAlternateRcodes) != len(test.expected) {
-			t.Errorf("Test %d: expected %d next rcodes, got %d", i, len(test.expected), len(forward.nextAlternateRcodes))
+		if len(forward2.nextAlternateRcodes) != len(test.expected) {
+			t.Errorf("Test %d: expected %d next rcodes, got %d", i, len(test.expected), len(forward2.nextAlternateRcodes))
 		}
-		for j, rcode := range forward.nextAlternateRcodes {
+		for j, rcode := range forward2.nextAlternateRcodes {
 			if rcode != test.expected[j] {
 				t.Errorf("Test %d: expected next rcode %d, got %d", i, test.expected[j], rcode)
 			}
@@ -636,9 +636,9 @@ func TestNextAlternate(t *testing.T) {
 	}
 
 	testsInvalid := []string{
-		"forward . 127.0.0.1 {\nnext\n}\n",
-		"forward . 127.0.0.1 {\nnext INVALID\n}\n",
-		"forward . 127.0.0.1 {\nnext NXDOMAIN INVALID\n}\n",
+		"forward2 . 127.0.0.1 {\nnext\n}\n",
+		"forward2 . 127.0.0.1 {\nnext INVALID\n}\n",
+		"forward2 . 127.0.0.1 {\nnext NXDOMAIN INVALID\n}\n",
 	}
 	for i, test := range testsInvalid {
 		c := caddy.NewTestController("dns", test)
@@ -656,10 +656,10 @@ func TestFailfastAllUnhealthyUpstreams(t *testing.T) {
 		expectedErr    string
 	}{
 		// positive
-		{"forward . 127.0.0.1\n", false, ""},
-		{"forward . 127.0.0.1 {\nfailfast_all_unhealthy_upstreams\n}\n", true, ""},
+		{"forward2 . 127.0.0.1\n", false, ""},
+		{"forward2 . 127.0.0.1 {\nfailfast_all_unhealthy_upstreams\n}\n", true, ""},
 		// negative
-		{"forward . 127.0.0.1 {\nfailfast_all_unhealthy_upstreams false\n}\n", false, "Wrong argument count"},
+		{"forward2 . 127.0.0.1 {\nfailfast_all_unhealthy_upstreams false\n}\n", false, "Wrong argument count"},
 	}
 
 	for i, test := range tests {
@@ -719,16 +719,16 @@ func TestFailover(t *testing.T) {
 		failMsg   string
 	}{
 		{fmt.Sprintf(
-			`forward . %s %s %s {
+			`forward2 . %s %s %s {
 				policy sequential
 				failover ServFail Refused
 				}`, server_fail_s.Addr, server_refused_s.Addr, s.Addr), true, "If failover is set, records should be returned as long as one of the upstreams is work"},
 		{fmt.Sprintf(
-			`forward . %s %s %s {
+			`forward2 . %s %s %s {
 				policy sequential
 				}`, server_fail_s.Addr, server_refused_s.Addr, s.Addr), false, "If failover is not set and the first upstream is not work, no records should be returned"},
 		{fmt.Sprintf(
-			`forward . %s %s %s {
+			`forward2 . %s %s %s {
 				policy sequential
 				}`, s.Addr, server_fail_s.Addr, server_refused_s.Addr), true, "Although failover is not set, as long as the first upstream is work, there should be has a record return"},
 	}
@@ -772,14 +772,14 @@ func TestFailoverValidation(t *testing.T) {
 	}{
 		{
 			name: "NoErrorDisallowed",
-			input: `forward . 127.0.0.1 {
+			input: `forward2 . 127.0.0.1 {
 		failover NOERROR
 	}`,
 			wantError: "NoError cannot be used in failover",
 		},
 		{
 			name: "InvalidRcode",
-			input: `forward . 127.0.0.1 {
+			input: `forward2 . 127.0.0.1 {
 		failover NOT_A_VALID_RCODE
 	}`,
 			wantError: "not a valid rcode",
@@ -810,39 +810,39 @@ func TestSetupMaxAge(t *testing.T) {
 	}{
 		{
 			name:        "default (no max_age)",
-			input:       "forward . 127.0.0.1\n",
+			input:       "forward2 . 127.0.0.1\n",
 			expectedVal: 0,
 		},
 		{
 			name:        "valid max_age",
-			input:       "forward . 127.0.0.1 {\nmax_age 30s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nmax_age 30s\n}\n",
 			expectedVal: 30 * time.Second,
 		},
 		{
 			name:        "max_age equal to expire",
-			input:       "forward . 127.0.0.1 {\nexpire 10s\nmax_age 10s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nexpire 10s\nmax_age 10s\n}\n",
 			expectedVal: 10 * time.Second,
 		},
 		{
 			name:        "max_age zero (unlimited)",
-			input:       "forward . 127.0.0.1 {\nmax_age 0s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nmax_age 0s\n}\n",
 			expectedVal: 0,
 		},
 		{
 			name:        "negative max_age",
-			input:       "forward . 127.0.0.1 {\nmax_age -1s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nmax_age -1s\n}\n",
 			shouldErr:   true,
 			expectedErr: "negative",
 		},
 		{
 			name:        "invalid max_age value",
-			input:       "forward . 127.0.0.1 {\nmax_age invalid\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nmax_age invalid\n}\n",
 			shouldErr:   true,
 			expectedErr: "invalid",
 		},
 		{
 			name:        "max_age less than expire",
-			input:       "forward . 127.0.0.1 {\nexpire 30s\nmax_age 10s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nexpire 30s\nmax_age 10s\n}\n",
 			shouldErr:   true,
 			expectedErr: "max_age",
 		},
@@ -885,40 +885,40 @@ func TestSetupReadTimeout(t *testing.T) {
 	}{
 		{
 			name:        "default (no read_timeout)",
-			input:       "forward . 127.0.0.1\n",
+			input:       "forward2 . 127.0.0.1\n",
 			expectedVal: defaultReadTimeout,
 		},
 		{
 			name:        "valid read_timeout",
-			input:       "forward . 127.0.0.1 {\nread_timeout 5s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nread_timeout 5s\n}\n",
 			expectedVal: 5 * time.Second,
 		},
 		{
 			name:        "sub-second read_timeout",
-			input:       "forward . 127.0.0.1 {\nread_timeout 500ms\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nread_timeout 500ms\n}\n",
 			expectedVal: 500 * time.Millisecond,
 		},
 		{
 			name:        "zero read_timeout",
-			input:       "forward . 127.0.0.1 {\nread_timeout 0s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nread_timeout 0s\n}\n",
 			shouldErr:   true,
 			expectedErr: "positive",
 		},
 		{
 			name:        "negative read_timeout",
-			input:       "forward . 127.0.0.1 {\nread_timeout -1s\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nread_timeout -1s\n}\n",
 			shouldErr:   true,
 			expectedErr: "positive",
 		},
 		{
 			name:        "invalid read_timeout value",
-			input:       "forward . 127.0.0.1 {\nread_timeout invalid\n}\n",
+			input:       "forward2 . 127.0.0.1 {\nread_timeout invalid\n}\n",
 			shouldErr:   true,
 			expectedErr: "invalid",
 		},
 		{
 			name:      "missing read_timeout value",
-			input:     "forward . 127.0.0.1 {\nread_timeout\n}\n",
+			input:     "forward2 . 127.0.0.1 {\nread_timeout\n}\n",
 			shouldErr: true,
 		},
 	}
@@ -950,7 +950,7 @@ func TestSetupReadTimeout(t *testing.T) {
 func TestSetupDOHHealthcheckTLSConfig(t *testing.T) {
 	c := caddy.NewTestController(
 		"dns",
-		`forward . https://127.0.0.1 {
+		`forward2 . https://127.0.0.1 {
 			tls_servername dns.example
 		}`,
 	)

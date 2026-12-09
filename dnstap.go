@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"github.com/miekg/dns"
 )
 
-// toDnstap will send the forward and received message to the dnstap plugin.
+// toDnstap will send the forward2 and received message to the dnstap plugin.
 func toDnstap(ctx context.Context, f *Forward, host string, localAddr net.Addr, proto string, state request.Request, reply *dns.Msg, start time.Time) {
 	ap, _ := netip.ParseAddrPort(host) // this is preparsed and can't err here
 	ip := net.IP(ap.Addr().AsSlice())

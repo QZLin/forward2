@@ -1,7 +1,7 @@
-// Package forward implements a DNS forwarding proxy. It reuses upstream
+// Package forward2 implements a DNS forwarding proxy. It reuses upstream
 // connections across DNS, DoT, DoH, and DoQ transports and uses in-band
 // health checking.
-package forward
+package forward2
 
 import (
 	"context"
@@ -26,7 +26,7 @@ import (
 	otext "github.com/opentracing/opentracing-go/ext"
 )
 
-var log = clog.NewWithPlugin("forward")
+var log = clog.NewWithPlugin("forward2")
 
 const (
 	defaultExpire                     = 10 * time.Second
@@ -111,7 +111,7 @@ func (f *Forward) SetTapPlugin(tapPlugin *dnstap.Dnstap) {
 func (f *Forward) Len() int { return len(f.proxies) }
 
 // Name implements plugin.Handler.
-func (f *Forward) Name() string { return "forward" }
+func (f *Forward) Name() string { return "forward2" }
 
 // ServeDNS implements plugin.Handler.
 func (f *Forward) ServeDNS(ctx context.Context, w dns.ResponseWriter, r *dns.Msg) (int, error) {
@@ -185,7 +185,7 @@ func (f *Forward) ServeDNS(ctx context.Context, w dns.ResponseWriter, r *dns.Msg
 			ctx = ot.ContextWithSpan(ctx, child)
 		}
 
-		metadata.SetValueFunc(ctx, "forward/upstream", func() string {
+		metadata.SetValueFunc(ctx, "forward2/upstream", func() string {
 			return proxy.Addr()
 		})
 

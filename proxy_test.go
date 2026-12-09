@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"context"
@@ -23,7 +23,7 @@ func TestProxy(t *testing.T) {
 	})
 	defer s.Close()
 
-	c := caddy.NewTestController("dns", "forward . "+s.Addr)
+	c := caddy.NewTestController("dns", "forward2 . "+s.Addr)
 	fs, err := parseForward(c)
 	f := fs[0]
 	if err != nil {
@@ -54,7 +54,7 @@ func TestProxyTLSFail(t *testing.T) {
 	})
 	defer s.Close()
 
-	c := caddy.NewTestController("dns", "forward . tls://"+s.Addr)
+	c := caddy.NewTestController("dns", "forward2 . tls://"+s.Addr)
 	fs, err := parseForward(c)
 	f := fs[0]
 	if err != nil {
@@ -95,7 +95,7 @@ func TestProxyHTTPS(t *testing.T) {
 	}))
 	defer s.Close()
 
-	c := caddy.NewTestController("dns", "forward . "+s.URL)
+	c := caddy.NewTestController("dns", "forward2 . "+s.URL)
 	fs, err := parseForward(c)
 	if err != nil {
 		t.Errorf("Failed to create forwarder: %s", err)

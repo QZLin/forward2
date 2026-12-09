@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"context"
@@ -112,7 +112,7 @@ func TestForwardTLSHandshakeRetry(t *testing.T) {
 				upstream.wg.Wait()
 			})
 
-			controller := caddy.NewTestController("dns", fmt.Sprintf(`forward . tls://%s {
+			controller := caddy.NewTestController("dns", fmt.Sprintf(`forward2 . tls://%s {
 				tls_servername doq.test
 				max_fails 0
 				%s

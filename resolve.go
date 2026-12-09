@@ -1,4 +1,4 @@
-package forward
+package forward2
 
 import (
 	"errors"
@@ -67,7 +67,7 @@ func parseAsHostEntry(h string) (hostEntry, bool) {
 	cleanH, zone := splitZone(h)
 	trans, host := parse.Transport(cleanH)
 
-	// Only forward-supported transports are accepted for hostname resolution.
+	// Only forward2-supported transports are accepted for hostname resolution.
 	if trans != transport.DNS && trans != transport.TLS && trans != transport.QUIC && trans != transport.HTTPS {
 		return hostEntry{}, false
 	}
