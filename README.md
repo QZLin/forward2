@@ -11,3 +11,7 @@ The workflow first rebases `main` onto the latest upstream commit. If the rebase
 The generated `forward2_sync_test.go` registers `forward2` in the CoreDNS directive list for standalone tests. Custom CoreDNS builds still register the plugin through `plugin.cfg`. The workflow runs `go test -mod=readonly ./...` before pushing `main` with `--force-with-lease`.
 
 To run synchronization locally, use `bash .github/scripts/update.sh <destination-directory>` with a clean destination checkout. The rebuild path resets that checkout and removes untracked files.
+
+Dependabot opens weekly GitHub Actions updates against `sync`. The auto-merge workflow enables squash merging for PRs authored by `dependabot[bot]` from this repository, subject to required checks and branch rules. Enable **Allow auto-merge** and **Allow squash merging** in the repository settings. Dependabot reads its configuration from the default branch, so that branch must also contain the Dependabot configuration.
+
+Merges made with `GITHUB_TOKEN` do not trigger the push-based Sync workflow. Run Sync manually when you want to apply the updated workflow immediately.
