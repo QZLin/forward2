@@ -14,35 +14,50 @@ git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git fetch https://github.com/QZLin/forward.git HEAD
 upstream=$(git rev-parse FETCH_HEAD)
 
-rebuild=false
-if ! GIT_SEQUENCE_EDITOR=true GIT_EDITOR=true git rebase "$upstream"; then
-  git rebase --abort
-  echo 'Rebase failed; rebuilding from upstream.'
-  rebuild=true
+base=$(git merge-base HEAD "$upstream")
+dependencies_changed=false
+if [[ ! -f go.mod || ! -f go.sum ]]; then
+  dependencies_changed=true
 else
-  if python3 "$script_dir/rename_all.py" --check; then
-    echo 'Rebase succeeded; no new forward names.'
-  else
-    status=$?
-    if [[ $status -ne 1 ]]; then
-      exit "$status"
-    fi
-    echo 'Unrenamed forward names found; rebuilding from upstream.'
-    rebuild=true
+  dependency_status=$(python3 "$script_dir/check_dependencies.py" "$base" "$upstream")
+  if [[ $dependency_status == changed ]]; then
+    dependencies_changed=true
   fi
 fi
 
-if [[ $rebuild == true ]]; then
-  git reset --hard "$upstream"
-  # This is an isolated checkout; remove files left behind by the old module.
-  git clean -fd
+# Keep the existing main history. Prefer upstream for conflicting hunks;
+# resolve remaining structural conflicts (for example modify/delete) the same way.
+if ! GIT_EDITOR=true git merge --no-ff --no-commit -X theirs "$upstream"; then
+  if [[ ! -f $(git rev-parse --git-path MERGE_HEAD) ]]; then
+    echo 'Merge failed before conflict resolution.' >&2
+    exit 1
+  fi
+  while IFS= read -r -d '' path; do
+    if git cat-file -e ":3:$path" 2>/dev/null; then
+      git checkout --theirs -- "$path"
+      git add -- "$path"
+    else
+      git rm -f -- "$path"
+    fi
+  done < <(git diff --name-only --diff-filter=U -z)
+fi
+
+if python3 "$script_dir/rename_all.py" --check; then
+  echo 'No new forward names; skipping rename.'
+else
+  status=$?
+  if [[ $status -ne 1 ]]; then
+    exit "$status"
+  fi
   python3 "$script_dir/rename_all.py"
 fi
 
-# Reconcile dependencies even after a successful rebase: upstream may add
-# imports without changing any plugin names.
-bash "$script_dir/seed_go_module.sh" "$upstream"
-go mod tidy
+if [[ $dependencies_changed == true ]]; then
+  bash "$script_dir/seed_go_module.sh" "$upstream"
+  go mod tidy
+else
+  echo 'Upstream dependencies unchanged; skipping dependency update.'
+fi
 
 # CoreDNS's built-in directive list does not include this external plugin.
 # Custom CoreDNS builds register it via plugin.cfg; standalone tests need
@@ -64,6 +79,6 @@ func init() {
 GOEOF
 
 git add -A
-if ! git diff --cached --quiet; then
+if [[ -f $(git rev-parse --git-path MERGE_HEAD) ]] || ! git diff --cached --quiet; then
   git commit -m 'Sync forward2 names and Go dependencies'
 fi

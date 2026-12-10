@@ -44,4 +44,4 @@ jobs:
 
       - name: Push main with Actions token
         working-directory: forward2
-        run: git push origin HEAD:main --force-with-lease=refs/heads/main:$(git rev-parse refs/remotes/origin/main)
+        run: git push origin HEAD:main
